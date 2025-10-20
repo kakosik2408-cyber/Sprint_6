@@ -1,8 +1,7 @@
 from locators.order_page_locators import OrderPageLocators 
 from pages.base_page import BasePage
 import allure
-import time
-from selenium.webdriver.common.by import By
+
 
 class OrderPage(BasePage):
     def __init__(self, driver, timeout=10):
@@ -12,8 +11,8 @@ class OrderPage(BasePage):
     @allure.step('Заполнить поле станции метро')
     def input_field_station(self, station):
         self.fill_field(station, self.locators.FIELD_STATION)
-        time.sleep(1)
-        station_locator = (By.XPATH, f'//div[text()="{station}"]')
+        station_locator = self.locators.get_station_locator(station)
+        self.wait_for_element_clickable(station_locator)
         self.click_on_element(station_locator)
 
     @allure.step('Проверить успешное оформление заказа')
@@ -24,9 +23,10 @@ class OrderPage(BasePage):
         except:
             return False
 
+    @allure.step('Выбрать срок аренды: {period_type}')
     def select_period(self, period_type):
         self.click_on_element(self.locators.RENTAL_PERIOD_FIELD)
-        time.sleep(1)
+        self.wait_for_element_visible(self.locators.RENTAL_PERIOD_1_DAY)
         
         period_map = {
             'сутки': self.locators.RENTAL_PERIOD_1_DAY,
@@ -34,6 +34,7 @@ class OrderPage(BasePage):
         }
         self.click_on_element(period_map[period_type])
     
+    @allure.step('Выбрать цвет: {color_type}')
     def select_color(self, color_type):
         color_map = {
             'black': self.locators.COLOR_BLACK,
@@ -49,15 +50,13 @@ class OrderPage(BasePage):
         self.input_field_station(user_data['station'])
         self.fill_field(user_data['phone'], self.locators.FIELD_PHONE)
         
-        element = self.wait_for_element_visible(self.locators.BUTTON_NEXT)
-        self.driver.execute_script("arguments[0].click();", element)
+        self.click_on_element_js(self.locators.BUTTON_NEXT)
 
     @allure.step('Заполнить вторую страницу формы')
     def fill_rental_info(self, user_data):
         self.fill_field(user_data['date'], self.locators.FIELD_DATE)
-        date_element = self.wait_for_element_clickable(self.locators.ACTIV_DATE)
-        date_element.click()
-        time.sleep(1)
+        self.click_on_element(self.locators.ACTIV_DATE)
+        self.wait_for_element_invisible(self.locators.ACTIV_DATE)
     
         self.select_period(user_data['rental_period'])
         self.select_color(user_data['color'])
@@ -67,13 +66,9 @@ class OrderPage(BasePage):
     
         order_button = self.wait_for_element_visible(self.locators.BUTTON_ORDER)
         if order_button.is_enabled():
-            self.driver.execute_script("arguments[0].scrollIntoView();", order_button)
-            time.sleep(1)
+            self.scroll_to_element(self.locators.BUTTON_ORDER)
             
-            try:
-                order_button.click()
-            except:
-                self.driver.execute_script("arguments[0].click();", order_button)
+            self.click_with_retry(self.locators.BUTTON_ORDER)
             
             self.confirm_order_modal()
 

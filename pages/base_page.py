@@ -30,6 +30,17 @@ class BasePage:
     def wait_for_element_clickable(self, element_locator):
         return self.wait.until(EC.element_to_be_clickable(element_locator))
     
+    @allure.step('Дождаться скрытия элемента')
+    def wait_for_element_invisible(self, element_locator):
+        return self.wait.until(EC.invisibility_of_element_located(element_locator))
+    
+    @allure.step('Дождаться URL')
+    def wait_for_url(self, expected_url, timeout=10):
+        return self.wait.until(
+            EC.url_to_be(expected_url),
+            message=f"URL не изменился на {expected_url} в течение {timeout} секунд"
+        )
+    
     @allure.step('Прокрутить к элементу')
     def scroll_to_element(self, locator):
         element = self.driver.find_element(*locator)
@@ -39,6 +50,18 @@ class BasePage:
     def click_on_element(self, locator):
         element = self.wait_for_element_clickable(locator)
         element.click()
+    
+    @allure.step('Кликнуть по элементу через JavaScript')
+    def click_on_element_js(self, locator):
+        element = self.wait_for_element_visible(locator)
+        self.driver.execute_script("arguments[0].click();", element)
+    
+    @allure.step('Кликнуть с повторной попыткой')
+    def click_with_retry(self, locator):
+        try:
+            self.click_on_element(locator)
+        except:
+            self.click_on_element_js(locator)
     
     @allure.step('Заполнить поле')
     def fill_field(self, text, locator):

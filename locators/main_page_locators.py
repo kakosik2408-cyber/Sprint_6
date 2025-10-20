@@ -40,4 +40,6 @@ class MainPageLocators:
     # Логотипы
     YANDEX_LOGO = (By.XPATH, '//img[@alt="Yandex"]')    # Логотип Яндекса
     SCOOTER_LOGO = (By.XPATH, '//img[@alt="Scooter"]')  # Логотип Самоката
-    
+
+    # Куки
+    COOKIE_BUTTON = (By.XPATH, "//button[text()='да все привыкли']")  # Кнопка принятия куки

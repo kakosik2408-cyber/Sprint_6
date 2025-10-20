@@ -1,7 +1,6 @@
 from pages.base_page import BasePage 
 from locators.main_page_locators import MainPageLocators
 import allure
-from selenium.webdriver.common.by import By
 
 
 class MainPage(BasePage):
@@ -47,8 +46,7 @@ class MainPage(BasePage):
     @allure.step('Закрыть баннер с куки')
     def close_cookies(self):
         try:
-            cookie_button = (By.XPATH, "//button[text()='да все привыкли']")
-            if self.is_element_displayed(cookie_button):
-                self.click_on_element(cookie_button)
+            if self.is_element_displayed(self.locators.COOKIE_BUTTON):
+                self.click_on_element(self.locators.COOKIE_BUTTON)
         except:
             pass

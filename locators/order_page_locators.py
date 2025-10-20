@@ -25,3 +25,8 @@ class OrderPageLocators:
     # Подтверждение заказа
     BUTTON_YES = (By.XPATH, '//button[text()="Да"]')
     SUCCESS_BUTTON = (By.XPATH, '//div[contains(@class, "Order_ModalHeader")]')
+
+    # Станции метро 
+    @staticmethod
+    def get_station_locator(station_name):
+        return (By.XPATH, f'//div[text()="{station_name}"]')
